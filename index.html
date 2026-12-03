@@ -478,66 +478,67 @@
     <!-- Main Content Area -->
     <main class="flex-1 flex flex-col min-w-0 overflow-hidden">
 
-      <!-- Top macOS Unified Toolbar -->
-      <header class="mac-toolbar ios-safe-top px-3.5 sm:px-6 py-2.5 sm:py-3 border-b border-black/[0.08] dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-2 sm:gap-3 shrink-0">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <button onclick="toggleSidebarDrawer()" title="Toggle Sidebar" class="p-1.5 rounded-lg hover:bg-black/[0.05] dark:hover:bg-white/[0.08] text-black/65 dark:text-white/65 transition">
+      <!-- Top Fixed Unified Toolbar (Sleek Single-Row iOS Bar on Mobile, Full Toolbar on Desktop) -->
+      <header class="mac-toolbar ios-safe-top sticky top-0 z-30 px-3.5 sm:px-6 py-2.5 sm:py-3 border-b border-black/[0.08] dark:border-white/[0.08] flex items-center justify-between gap-2 sm:gap-3 shrink-0">
+        <div class="flex items-center gap-2 min-w-0 flex-1">
+          <button onclick="toggleSidebarDrawer()" title="Toggle Sidebar" class="p-1.5 rounded-lg hover:bg-black/[0.05] dark:hover:bg-white/[0.08] text-black/65 dark:text-white/65 transition shrink-0">
             <i data-lucide="panel-left" class="w-4 h-4"></i>
           </button>
           <div class="min-w-0">
-            <h1 id="page-title" class="text-[17px] font-semibold tracking-tight truncate">BDO Credit Card Tracker</h1>
-            <p id="page-subtitle" class="text-[12px] text-black/50 dark:text-white/50 truncate">Statement reconciliation, split running balances & payment tracking</p>
+            <h1 id="page-title" class="text-[15px] sm:text-[17px] font-semibold tracking-tight truncate">BDO Credit Card Tracker</h1>
+            <p id="page-subtitle" class="hidden md:block text-[12px] text-black/50 dark:text-white/50 truncate">Statement reconciliation, split running balances & payment tracking</p>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <!-- Top-Right Welcome Greeting Pill -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <!-- Top-Right Welcome Greeting Pill (Desktop) -->
           <button
             id="top-right-welcome-btn"
             type="button"
             onclick="switchTab('profile')"
             title="Open Profile, Security & App Updates"
-            class="hidden md:flex items-center gap-2 px-4 py-2 rounded-full bg-[#007AFF]/10 hover:bg-[#007AFF]/15 border border-[#007AFF]/25 text-[#007AFF] text-[15px] sm:text-[17px] font-bold tracking-tight transition cursor-pointer shadow-xs"
+            class="hidden lg:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#007AFF]/10 hover:bg-[#007AFF]/15 border border-[#007AFF]/25 text-[#007AFF] text-[14px] font-bold tracking-tight transition cursor-pointer shadow-xs"
           >
-            <i data-lucide="user-check" class="w-4 h-4 sm:w-5 sm:h-5 shrink-0"></i>
+            <i data-lucide="user-check" class="w-4 h-4 shrink-0"></i>
             <span id="top-right-welcome-text">Welcome, "Guest" !</span>
           </button>
 
-          <!-- Local Save Status Pill -->
-          <div id="save-status-pill" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/[0.04] dark:bg-white/[0.06] text-[11px] text-black/60 dark:text-white/60">
+          <!-- Local Save Status Pill (Desktop) -->
+          <div id="save-status-pill" class="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/[0.04] dark:bg-white/[0.06] text-[11px] text-black/60 dark:text-white/60">
             <span class="w-2 h-2 rounded-full bg-[#34C759]"></span>
             <span id="save-status-text">Saved locally</span>
           </div>
 
-          <!-- Save Button (Cmd+S) -->
-          <button onclick="manualSaveAllData(false)" title="Save all data locally on this Mac (⌘S)" class="flex items-center gap-1.5 px-3 py-1.5 rounded-[7px] text-[12px] font-medium bg-[#34C759] hover:bg-[#2db34e] text-white shadow-sm transition">
+          <!-- Save Button (Icon on Mobile, Full on Desktop) -->
+          <button onclick="manualSaveAllData(false)" title="Save all data locally (⌘S)" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-[8px] text-[12px] font-medium bg-[#34C759] hover:bg-[#2db34e] text-white shadow-sm transition cursor-pointer">
             <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
-            <span>Save</span>
-            <kbd class="hidden md:inline-block text-[10px] px-1 py-0.5 rounded bg-white/20 font-sans">⌘S</kbd>
+            <span class="hidden sm:inline">Save</span>
+            <kbd class="hidden lg:inline-block text-[10px] px-1 py-0.5 rounded bg-white/20 font-sans">⌘S</kbd>
           </button>
 
-          <!-- AI Payoff Insights Quick Button -->
-          <button id="toolbar-ai-btn" onclick="switchTab('ai')" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-[7px] text-[12px] font-medium bg-[#FF9500] hover:bg-[#e08400] text-white shadow-sm transition">
+          <!-- AI Payoff Insights Quick Button (Desktop only; in Bottom Bar on Mobile) -->
+          <button id="toolbar-ai-btn" onclick="switchTab('ai')" class="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-[12px] font-medium bg-[#FF9500] hover:bg-[#e08400] text-white shadow-sm transition cursor-pointer">
             <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
             <span>AI Debt Insights</span>
           </button>
 
-          <!-- Individual Statement Button -->
-          <button id="toolbar-receipt-btn" onclick="openReceiptPreviewModal()" class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-[7px] text-[12px] font-medium bg-[#AF52DE] hover:bg-[#993ec9] text-white shadow-sm transition">
+          <!-- Individual Statement Button (Desktop only; in More Sheet on Mobile) -->
+          <button id="toolbar-receipt-btn" onclick="openReceiptPreviewModal()" class="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-[12px] font-medium bg-[#AF52DE] hover:bg-[#993ec9] text-white shadow-sm transition cursor-pointer">
             <i data-lucide="file-badge" class="w-3.5 h-3.5"></i>
             <span>Individual Statement</span>
           </button>
 
-          <!-- Upload Statement (PDF) Button -->
-          <button id="toolbar-upload-soa-btn" onclick="openStatementModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-[7px] text-[12px] font-medium bg-[#003366] hover:bg-[#004488] text-white shadow-sm transition">
+          <!-- Upload Statement (PDF) Button (Compact on Mobile, Full on Desktop) -->
+          <button id="toolbar-upload-soa-btn" onclick="openStatementModal()" title="Upload BDO Statement (PDF)" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-[8px] text-[12px] font-medium bg-[#003366] hover:bg-[#004488] text-white shadow-sm transition cursor-pointer">
             <i data-lucide="file-text" class="w-3.5 h-3.5 text-[#FDB913]"></i>
-            <span>Upload Statement (PDF)</span>
+            <span class="sm:hidden">eSOA</span>
+            <span class="hidden sm:inline">Upload Statement (PDF)</span>
           </button>
 
-          <!-- Quick Add Month Button -->
-          <button id="toolbar-add-month-btn" onclick="openMonthModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-[7px] text-[12px] font-medium bg-[#007AFF] hover:bg-[#0066D6] text-white shadow-sm transition">
+          <!-- Quick Add Month Button (Compact on Mobile, Full on Desktop) -->
+          <button id="toolbar-add-month-btn" onclick="openMonthModal()" title="Add New Month" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-[8px] text-[12px] font-medium bg-[#007AFF] hover:bg-[#0066D6] text-white shadow-sm transition cursor-pointer">
             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-            <span>Add New Month</span>
+            <span class="hidden sm:inline">Add New Month</span>
           </button>
         </div>
       </header>
@@ -4673,7 +4674,7 @@
       const isTxTab = active === 'transactions';
       ['toolbar-ai-btn', 'toolbar-receipt-btn', 'toolbar-upload-soa-btn', 'toolbar-add-month-btn'].forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.classList.toggle('hidden', isTxTab);
+        if (el) el.classList.toggle('!hidden', isTxTab);
       });
 
       const titleEl = document.getElementById('page-title');
