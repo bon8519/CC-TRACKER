@@ -189,7 +189,7 @@
 
         <div>
           <label for="reg-username-input" class="block text-[11px] font-semibold uppercase tracking-wider text-black/55 dark:text-white/55 mb-1">Username</label>
-          <input id="reg-username-input" type="text" required minlength="3" maxlength="32" autocomplete="username" placeholder="e.g., poknat_admin" class="w-full px-3.5 py-2 rounded-[10px] text-[13px] bg-[#F5F5F7] dark:bg-[#18181B] border border-black/15 dark:border-white/15 focus:outline-none focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20" />
+          <input id="reg-username-input" type="text" required minlength="3" maxlength="32" autocomplete="username" placeholder="e.g., your_username" class="w-full px-3.5 py-2 rounded-[10px] text-[13px] bg-[#F5F5F7] dark:bg-[#18181B] border border-black/15 dark:border-white/15 focus:outline-none focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/20" />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -437,7 +437,7 @@
               <i data-lucide="calculator" class="w-4 h-4 text-[#AF52DE] shrink-0"></i>
               <span>SOA Formula Helper</span>
             </span>
-            <span id="nav-badge-soa" class="text-[10px] px-1.5 py-0.5 rounded-md bg-[#AF52DE]/15 text-[#AF52DE] font-semibold">1936/3446</span>
+            <span id="nav-badge-soa" class="text-[10px] px-1.5 py-0.5 rounded-md bg-[#AF52DE]/15 text-[#AF52DE] font-semibold">Card 1/2</span>
           </button>
 
           <button id="nav-accounts" onclick="switchTab('accounts')" class="nav-item w-full flex items-center justify-between px-2.5 py-2 rounded-[8px] text-[13px] font-medium text-black/75 dark:text-white/80 hover:bg-black/[0.05] dark:hover:bg-white/[0.07] transition">
@@ -806,7 +806,7 @@
                   <div>
                     <label for="ai-strategy-mode" class="block text-[11px] font-medium text-black/60 dark:text-white/60 mb-1">Split Strategy</label>
                     <select id="ai-strategy-mode" onchange="updateAiSimulator()" class="w-full px-2.5 py-1.5 rounded-[7px] bg-[#F5F5F7] dark:bg-[#18181B] border border-black/10 dark:border-white/10">
-                      <option value="avalanche">Avalanche (Target Ate + Fin Chg First)</option>
+                      <option value="avalanche">Avalanche (Target Larger Balance + Fin Chg First)</option>
                       <option value="snowball">Snowball (Clear Smaller Balance First)</option>
                       <option value="proportional">Proportional Split by Balance %</option>
                     </select>
@@ -835,7 +835,7 @@
                   <span>Ask AI About Your Debt & Split Plan</span>
                 </h3>
                 <div class="flex flex-wrap gap-1.5">
-                  <button type="button" onclick="askAiPreset('How should Poknat and Ate split next month\'s payment?')" class="px-2.5 py-1 rounded-full text-[11px] bg-black/[0.05] dark:bg-white/10 hover:bg-[#007AFF]/15 hover:text-[#007AFF] transition">Split next payment?</button>
+                  <button type="button" onclick="askAiPreset('How should Card 1 and Card 2 split next month\'s payment?')" class="px-2.5 py-1 rounded-full text-[11px] bg-black/[0.05] dark:bg-white/10 hover:bg-[#007AFF]/15 hover:text-[#007AFF] transition">Split next payment?</button>
                   <button type="button" onclick="askAiPreset('How much am I losing to BDO finance charges?')" class="px-2.5 py-1 rounded-full text-[11px] bg-black/[0.05] dark:bg-white/10 hover:bg-[#007AFF]/15 hover:text-[#007AFF] transition">Finance charge impact?</button>
                   <button type="button" onclick="askAiPreset('How can I become debt-free in 4 months?')" class="px-2.5 py-1 rounded-full text-[11px] bg-black/[0.05] dark:bg-white/10 hover:bg-[#007AFF]/15 hover:text-[#007AFF] transition">4-month payoff plan?</button>
                 </div>
@@ -955,24 +955,24 @@
             <div class="p-5 rounded-[12px] bg-white dark:bg-[#222226] border border-black/[0.07] dark:border-white/[0.08] shadow-sm space-y-4">
               <div class="flex items-center justify-between gap-2">
                 <div>
-                  <span id="helper-primary-badge" class="text-[11px] font-semibold uppercase tracking-wider text-[#007AFF]">Primary Card 1936</span>
-                  <h3 id="helper-primary-title" class="text-[15px] font-semibold">Poknat Total Charges Formula</h3>
+                  <span id="helper-primary-badge" class="text-[11px] font-semibold uppercase tracking-wider text-[#007AFF]">Primary Card (Card 1)</span>
+                  <h3 id="helper-primary-title" class="text-[15px] font-semibold">Card 1 Total Charges Formula</h3>
                 </div>
                 <span class="px-2.5 py-1 rounded-lg bg-[#007AFF]/10 text-[#007AFF] text-[11px] font-semibold shrink-0">Subtotal + Pay − Prev</span>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12px]">
                 <div>
-                  <label id="helper-primary-sub-label" class="block text-black/60 dark:text-white/60 mb-1">Poknat (1936) Subtotal</label>
-                  <input type="number" step="0.01" id="helper-1936-sub" value="103903.39" oninput="recalcSoaHelper()" class="w-full px-3 py-1.5 rounded-[7px] bg-[#F5F5F7] dark:bg-[#18181B] border border-black/10 dark:border-white/10 tabular-nums" />
+                  <label id="helper-primary-sub-label" class="block text-black/60 dark:text-white/60 mb-1">Card 1 Subtotal</label>
+                  <input type="number" step="0.01" id="helper-1936-sub" value="0.00" oninput="recalcSoaHelper()" class="w-full px-3 py-1.5 rounded-[7px] bg-[#F5F5F7] dark:bg-[#18181B] border border-black/10 dark:border-white/10 tabular-nums" />
                 </div>
                 <div>
                   <label class="block text-black/60 dark:text-white/60 mb-1">Payments & Credits (+)</label>
-                  <input type="number" step="0.01" id="helper-1936-cred" value="20000.00" oninput="recalcSoaHelper()" class="w-full px-3 py-1.5 rounded-[7px] bg-[#F5F5F7] dark:bg-[#18181B] border border-black/10 dark:border-white/10 tabular-nums" />
+                  <input type="number" step="0.01" id="helper-1936-cred" value="0.00" oninput="recalcSoaHelper()" class="w-full px-3 py-1.5 rounded-[7px] bg-[#F5F5F7] dark:bg-[#18181B] border border-black/10 dark:border-white/10 tabular-nums" />
                 </div>
                 <div>
                   <label class="block text-black/60 dark:text-white/60 mb-1">Previous Statement (−)</label>
-                  <input type="number" step="0.01" id="helper-1936-prev" value="76049.43" oninput="recalcSoaHelper()" class="w-full px-3 py-1.5 rounded-[7px] bg-[#F5F5F7] dark:bg-[#18181B] border border-black/10 dark:border-white/10 tabular-nums" />
+                  <input type="number" step="0.01" id="helper-1936-prev" value="0.00" oninput="recalcSoaHelper()" class="w-full px-3 py-1.5 rounded-[7px] bg-[#F5F5F7] dark:bg-[#18181B] border border-black/10 dark:border-white/10 tabular-nums" />
                 </div>
                 <div>
                   <label class="block text-black/60 dark:text-white/60 mb-1">Optional Finance Charge (−)</label>
@@ -981,34 +981,34 @@
               </div>
 
               <div class="p-3.5 rounded-xl bg-[#007AFF]/10 border border-[#007AFF]/20 flex items-center justify-between">
-                <span id="helper-primary-res-label" class="text-[12px] font-medium">Computed Poknat Charges:</span>
-                <span id="helper-1936-result" class="text-[18px] font-bold text-[#007AFF] tabular-nums">₱47,853.96</span>
+                <span id="helper-primary-res-label" class="text-[12px] font-medium">Computed Card 1 Charges:</span>
+                <span id="helper-1936-result" class="text-[18px] font-bold text-[#007AFF] tabular-nums">₱0.00</span>
               </div>
             </div>
 
             <div class="p-5 rounded-[12px] bg-white dark:bg-[#222226] border border-black/[0.07] dark:border-white/[0.08] shadow-sm space-y-4">
               <div class="flex items-center justify-between gap-2">
                 <div>
-                  <span id="helper-secondary-badge" class="text-[11px] font-semibold uppercase tracking-wider text-[#AF52DE]">Secondary Card 3446</span>
-                  <h3 id="helper-secondary-title" class="text-[15px] font-semibold">Ate Total Charges Formula</h3>
+                  <span id="helper-secondary-badge" class="text-[11px] font-semibold uppercase tracking-wider text-[#AF52DE]">Secondary Card (Card 2)</span>
+                  <h3 id="helper-secondary-title" class="text-[15px] font-semibold">Card 2 Total Charges Formula</h3>
                 </div>
                 <span class="px-2.5 py-1 rounded-lg bg-[#AF52DE]/10 text-[#AF52DE] text-[11px] font-semibold shrink-0">Sub &lt; 0 ? Pay − |Sub| : Sub + Pay</span>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12px]">
                 <div>
-                  <label id="helper-secondary-sub-label" class="block text-black/60 dark:text-white/60 mb-1">Ate (3446) Subtotal</label>
-                  <input type="number" step="0.01" id="helper-3446-sub" value="5537.10" oninput="recalcSoaHelper()" class="w-full px-3 py-1.5 rounded-[7px] bg-[#F5F5F7] dark:bg-[#18181B] border border-black/10 dark:border-white/10 tabular-nums" />
+                  <label id="helper-secondary-sub-label" class="block text-black/60 dark:text-white/60 mb-1">Card 2 Subtotal</label>
+                  <input type="number" step="0.01" id="helper-3446-sub" value="0.00" oninput="recalcSoaHelper()" class="w-full px-3 py-1.5 rounded-[7px] bg-[#F5F5F7] dark:bg-[#18181B] border border-black/10 dark:border-white/10 tabular-nums" />
                 </div>
                 <div>
                   <label class="block text-black/60 dark:text-white/60 mb-1">Payments & Credits (+)</label>
-                  <input type="number" step="0.01" id="helper-3446-cred" value="10500.00" oninput="recalcSoaHelper()" class="w-full px-3 py-1.5 rounded-[7px] bg-[#F5F5F7] dark:bg-[#18181B] border border-black/10 dark:border-white/10 tabular-nums" />
+                  <input type="number" step="0.01" id="helper-3446-cred" value="0.00" oninput="recalcSoaHelper()" class="w-full px-3 py-1.5 rounded-[7px] bg-[#F5F5F7] dark:bg-[#18181B] border border-black/10 dark:border-white/10 tabular-nums" />
                 </div>
               </div>
 
               <div class="p-3.5 rounded-xl bg-[#AF52DE]/10 border border-[#AF52DE]/20 flex items-center justify-between">
-                <span id="helper-secondary-res-label" class="text-[12px] font-medium">Computed Ate Charges:</span>
-                <span id="helper-3446-result" class="text-[18px] font-bold text-[#AF52DE] tabular-nums">₱16,037.10</span>
+                <span id="helper-secondary-res-label" class="text-[12px] font-medium">Computed Card 2 Charges:</span>
+                <span id="helper-3446-result" class="text-[18px] font-bold text-[#AF52DE] tabular-nums">₱0.00</span>
               </div>
             </div>
           </div>
@@ -1023,7 +1023,7 @@
             <form onsubmit="handleAddAccount(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
               <div>
                 <label class="block text-[11px] font-medium text-black/60 dark:text-white/60 mb-1">Account / Person Name</label>
-                <input type="text" id="new-acc-name" placeholder="e.g., CC Mama, CC Kuya" required class="w-full px-2.5 py-1.5 rounded-[7px] text-[12px] bg-[#F5F5F7] dark:bg-[#18181B] border border-black/10 dark:border-white/10" />
+                <input type="text" id="new-acc-name" placeholder="e.g., Card 3, User 3" required class="w-full px-2.5 py-1.5 rounded-[7px] text-[12px] bg-[#F5F5F7] dark:bg-[#18181B] border border-black/10 dark:border-white/10" />
               </div>
               <div>
                 <label class="block text-[11px] font-medium text-black/60 dark:text-white/60 mb-1">Card Last 4 Digits / Tag</label>
@@ -1146,7 +1146,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label for="profile-full-name" class="block font-medium text-black/65 dark:text-white/65 mb-1">Username (Welcome Banner)</label>
-                    <input id="profile-full-name" type="text" required minlength="3" maxlength="32" placeholder="e.g., poknat_admin" class="w-full px-3 py-2 rounded-[8px] bg-[#F5F5F7] dark:bg-[#18181B] border border-black/10 dark:border-white/10" />
+                    <input id="profile-full-name" type="text" required minlength="3" maxlength="32" placeholder="e.g., your_username" class="w-full px-3 py-2 rounded-[8px] bg-[#F5F5F7] dark:bg-[#18181B] border border-black/10 dark:border-white/10" />
                   </div>
                   <div>
                     <label for="profile-email" class="block font-medium text-black/65 dark:text-white/65 mb-1">Recovery Email Address</label>
@@ -1217,11 +1217,11 @@
             <input type="number" step="0.01" id="modal-actual-soa" value="0" required class="w-full px-3 py-1.5 rounded-[7px] bg-[#F5F5F7] dark:bg-[#18181B] border border-black/10 dark:border-white/10 tabular-nums" />
           </div>
           <div>
-            <label id="modal-poknat-chg-label" class="block font-medium text-[#007AFF] mb-1">Poknat (1936) Charges</label>
+            <label id="modal-poknat-chg-label" class="block font-medium text-[#007AFF] mb-1">Card 1 Charges</label>
             <input type="number" step="0.01" id="modal-poknat-chg" value="0" oninput="updateMonthModalPreview()" required class="w-full px-3 py-1.5 rounded-[7px] bg-[#F5F5F7] dark:bg-[#18181B] border border-black/10 dark:border-white/10 tabular-nums" />
           </div>
           <div>
-            <label id="modal-ate-chg-label" class="block font-medium text-[#AF52DE] mb-1">Ate (3446) Charges</label>
+            <label id="modal-ate-chg-label" class="block font-medium text-[#AF52DE] mb-1">Card 2 Charges</label>
             <input type="number" step="0.01" id="modal-ate-chg" value="0" oninput="updateMonthModalPreview()" required class="w-full px-3 py-1.5 rounded-[7px] bg-[#F5F5F7] dark:bg-[#18181B] border border-black/10 dark:border-white/10 tabular-nums" />
           </div>
           <div>
@@ -1231,25 +1231,25 @@
           <div>
             <label for="modal-fin-target" class="block font-medium text-black/65 dark:text-white/65 mb-1">Assign Finance Charge To</label>
             <select id="modal-fin-target" onchange="updateMonthModalPreview()" class="w-full px-3 py-1.5 rounded-[7px] bg-[#F5F5F7] dark:bg-[#18181B] border border-black/10 dark:border-white/10 font-medium">
-              <option value="poknat">Primary Card (1936) — Default</option>
-              <option value="ate">Secondary Card (3446) — Deduct from Primary &amp; Add to Secondary</option>
+              <option value="poknat">Card 1 — Default</option>
+              <option value="ate">Card 2 — Deduct from Card 1 &amp; Add to Card 2</option>
               <option value="split">Split 50% / 50%</option>
             </select>
           </div>
           <div>
-            <label id="modal-poknat-pay-label" class="block font-medium text-[#34C759] mb-1">Poknat Payment</label>
+            <label id="modal-poknat-pay-label" class="block font-medium text-[#34C759] mb-1">Card 1 Payment</label>
             <input type="number" step="0.01" id="modal-poknat-pay" value="0" class="w-full px-3 py-1.5 rounded-[7px] bg-[#F5F5F7] dark:bg-[#18181B] border border-black/10 dark:border-white/10 tabular-nums" />
           </div>
           <div>
-            <label id="modal-poknat-date-label" class="block font-medium text-black/65 dark:text-white/65 mb-1">Poknat Payment Date</label>
+            <label id="modal-poknat-date-label" class="block font-medium text-black/65 dark:text-white/65 mb-1">Card 1 Payment Date</label>
             <input type="date" id="modal-poknat-date" class="w-full px-3 py-1.5 rounded-[7px] bg-[#F5F5F7] dark:bg-[#18181B] border border-black/10 dark:border-white/10" />
           </div>
           <div>
-            <label id="modal-ate-pay-label" class="block font-medium text-[#34C759] mb-1">Ate Payment</label>
+            <label id="modal-ate-pay-label" class="block font-medium text-[#34C759] mb-1">Card 2 Payment</label>
             <input type="number" step="0.01" id="modal-ate-pay" value="0" class="w-full px-3 py-1.5 rounded-[7px] bg-[#F5F5F7] dark:bg-[#18181B] border border-black/10 dark:border-white/10 tabular-nums" />
           </div>
           <div>
-            <label id="modal-ate-date-label" class="block font-medium text-black/65 dark:text-white/65 mb-1">Ate Payment Date</label>
+            <label id="modal-ate-date-label" class="block font-medium text-black/65 dark:text-white/65 mb-1">Card 2 Payment Date</label>
             <input type="date" id="modal-ate-date" class="w-full px-3 py-1.5 rounded-[7px] bg-[#F5F5F7] dark:bg-[#18181B] border border-black/10 dark:border-white/10" />
           </div>
         </div>
@@ -1341,8 +1341,8 @@
             <span class="font-medium text-black/80 dark:text-white/80">Assign Finance Charge To:</span>
           </div>
           <select id="parsed-fin-target" onchange="recalcParsedSoaFormulas()" class="px-3 py-1.5 rounded-[7px] bg-white dark:bg-[#222226] border border-black/15 dark:border-white/15 font-semibold text-[12px]">
-            <option value="poknat">Primary Card (1936) — Default</option>
-            <option value="ate">Secondary Card (3446) — Deduct from Primary &amp; Add to Secondary</option>
+            <option value="poknat">Card 1 — Default</option>
+            <option value="ate">Card 2 — Deduct from Card 1 &amp; Add to Card 2</option>
             <option value="split">Split 50% / 50%</option>
           </select>
         </div>
@@ -1350,7 +1350,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="p-3.5 rounded-xl border border-[#007AFF]/25 bg-[#007AFF]/[0.03] space-y-2.5">
             <div class="flex items-center justify-between gap-1">
-              <span id="parsed-1936-title" class="font-semibold text-[#007AFF]">Card 1936 — Poknat</span>
+              <span id="parsed-1936-title" class="font-semibold text-[#007AFF]">Card 1</span>
               <span class="text-[10px] px-2 py-0.5 rounded bg-[#007AFF]/10 text-[#007AFF] font-medium">Sub + Pay − Prev − Fin</span>
             </div>
             <div class="grid grid-cols-2 gap-2">
@@ -1367,11 +1367,11 @@
                 <input type="number" step="0.01" id="parsed-1936-prev" value="0" oninput="recalcParsedSoaFormulas()" class="w-full px-2.5 py-1 rounded bg-white dark:bg-[#18181B] border border-black/10 dark:border-white/10 tabular-nums" />
               </div>
               <div>
-                <label class="block text-[11px] text-[#34C759] font-medium">Poknat Payment</label>
+                <label id="parsed-1936-pay-label" class="block text-[11px] text-[#34C759] font-medium">Card 1 Payment</label>
                 <input type="number" step="0.01" id="parsed-1936-pay" value="0" oninput="recalcParsedSoaFormulas()" class="w-full px-2.5 py-1 rounded bg-white dark:bg-[#18181B] border border-black/10 dark:border-white/10 tabular-nums" />
               </div>
               <div class="col-span-2">
-                <label class="block text-[11px] text-black/60 dark:text-white/60">Poknat Payment Date</label>
+                <label id="parsed-1936-paydate-label" class="block text-[11px] text-black/60 dark:text-white/60">Card 1 Payment Date</label>
                 <input type="date" id="parsed-1936-paydate" onchange="syncActiveBatchEdits()" class="w-full px-2.5 py-1 rounded bg-white dark:bg-[#18181B] border border-black/10 dark:border-white/10" />
               </div>
               <label class="col-span-2 flex items-center gap-2 text-[11px] text-black/65 dark:text-white/65 cursor-pointer pt-0.5">
@@ -1380,14 +1380,14 @@
               </label>
             </div>
             <div class="pt-2 border-t border-[#007AFF]/15 flex items-center justify-between">
-              <span class="font-medium">Computed Poknat Charges:</span>
+              <span id="parsed-1936-computed-label" class="font-medium">Computed Card 1 Charges:</span>
               <span id="parsed-1936-computed" class="text-[15px] font-bold text-[#007AFF] tabular-nums">₱0.00</span>
             </div>
           </div>
 
           <div class="p-3.5 rounded-xl border border-[#AF52DE]/25 bg-[#AF52DE]/[0.03] space-y-2.5">
             <div class="flex items-center justify-between">
-              <span id="parsed-3446-title" class="font-semibold text-[#AF52DE]">Card 3446 — Ate</span>
+              <span id="parsed-3446-title" class="font-semibold text-[#AF52DE]">Card 2</span>
               <span class="text-[10px] px-2 py-0.5 rounded bg-[#AF52DE]/10 text-[#AF52DE] font-medium">Sub &lt; 0 ? Pay − |Sub| : Sub + Pay</span>
             </div>
             <div class="grid grid-cols-2 gap-2">
@@ -1400,16 +1400,16 @@
                 <input type="number" step="0.01" id="parsed-3446-cred" value="0" oninput="recalcParsedSoaFormulas()" class="w-full px-2.5 py-1 rounded bg-white dark:bg-[#18181B] border border-black/10 dark:border-white/10 tabular-nums" />
               </div>
               <div>
-                <label class="block text-[11px] text-[#34C759] font-medium">Ate Payment</label>
+                <label id="parsed-3446-pay-label" class="block text-[11px] text-[#34C759] font-medium">Card 2 Payment</label>
                 <input type="number" step="0.01" id="parsed-3446-pay" value="0" oninput="recalcParsedSoaFormulas()" class="w-full px-2.5 py-1 rounded bg-white dark:bg-[#18181B] border border-black/10 dark:border-white/10 tabular-nums" />
               </div>
               <div>
-                <label class="block text-[11px] text-black/60 dark:text-white/60">Ate Payment Date</label>
+                <label id="parsed-3446-paydate-label" class="block text-[11px] text-black/60 dark:text-white/60">Card 2 Payment Date</label>
                 <input type="date" id="parsed-3446-paydate" onchange="syncActiveBatchEdits()" class="w-full px-2.5 py-1 rounded bg-white dark:bg-[#18181B] border border-black/10 dark:border-white/10" />
               </div>
             </div>
             <div class="pt-2 border-t border-[#AF52DE]/15 flex items-center justify-between">
-              <span id="parsed-3446-computed-label" class="font-medium">Computed Ate Charges:</span>
+              <span id="parsed-3446-computed-label" class="font-medium">Computed Card 2 Charges:</span>
               <span id="parsed-3446-computed" class="text-[15px] font-bold text-[#AF52DE] tabular-nums">₱0.00</span>
             </div>
           </div>
@@ -1584,8 +1584,8 @@
     }
 
     const DEFAULT_ACCOUNTS = [
-      { id: 'poknat', name: 'CC POKNAT', cardDigits: '1936', color: '#007AFF', financeMode: 'add' },
-      { id: 'ate', name: 'CC JOYCE', cardDigits: '3446', color: '#AF52DE', financeMode: 'none' }
+      { id: 'poknat', name: 'Card 1', cardDigits: '', color: '#007AFF', financeMode: 'add' },
+      { id: 'ate', name: 'Card 2', cardDigits: '', color: '#AF52DE', financeMode: 'none' }
     ];
 
     const DEFAULT_COLUMN_LOCKS = {
@@ -1603,14 +1603,14 @@
 
     const COLUMN_LOCK_LABELS = [
       { key: 'actualSOA', label: 'Actual SOA Balance' },
-      { key: 'poknatCharges', label: 'Primary Card (1936) Charges' },
-      { key: 'ateCharges', label: 'Secondary Card (3446) Charges' },
+      { key: 'poknatCharges', label: 'Card 1 Charges' },
+      { key: 'ateCharges', label: 'Card 2 Charges' },
       { key: 'financeCharge', label: 'Finance Charge' },
       { key: 'actualChargesTTL', label: 'Actual Charges Total' },
-      { key: 'poknatPayment', label: 'Primary Card Payment' },
-      { key: 'poknatDate', label: 'Primary Payment Date' },
-      { key: 'atePayment', label: 'Secondary Card Payment' },
-      { key: 'ateDate', label: 'Secondary Payment Date' },
+      { key: 'poknatPayment', label: 'Card 1 Payment' },
+      { key: 'poknatDate', label: 'Card 1 Payment Date' },
+      { key: 'atePayment', label: 'Card 2 Payment' },
+      { key: 'ateDate', label: 'Card 2 Payment Date' },
       { key: 'extraAccounts', label: 'Extra Added Accounts' }
     ];
 
@@ -2492,8 +2492,10 @@
     function parseBdoEsoaLines(lines, fileName = '') {
       const primary = getPrimaryAccount();
       const secondary = getSecondaryAccount();
-      const pDigits = String(primary.cardDigits || '1936').replace(/\D/g, '') || '1936';
-      const sDigits = String(secondary.cardDigits || '3446').replace(/\D/g, '') || '3446';
+      let pDigits = String(primary.cardDigits || '').replace(/\D/g, '');
+      let sDigits = String(secondary.cardDigits || '').replace(/\D/g, '');
+      if (!pDigits) pDigits = 'CARD1';
+      if (!sDigits) sDigits = 'CARD2';
       const pNameClean = String(primary.name || '').replace(/^CC\s+/i, '').trim().toUpperCase();
       const sNameClean = String(secondary.name || '').replace(/^CC\s+/i, '').trim().toUpperCase();
 
@@ -3589,8 +3591,8 @@
 
       const primary = getPrimaryAccount();
       const secondary = getSecondaryAccount();
-      const pDigits = String(primary.cardDigits || '1936');
-      const sDigits = String(secondary.cardDigits || '3446');
+      const pDigits = String(primary.cardDigits || 'CARD1');
+      const sDigits = String(secondary.cardDigits || 'CARD2');
 
       const isFinanceFilter = selectedType === 'FINANCE';
       const targetMetricType = isFinanceFilter ? 'FINANCE' : 'CHARGE';
@@ -4392,7 +4394,7 @@
       const accBadge = document.getElementById('nav-badge-accounts');
       if (accBadge) accBadge.textContent = String(accs.length);
       const soaBadge = document.getElementById('nav-badge-soa');
-      if (soaBadge) soaBadge.textContent = `${primary.cardDigits || '1936'}/${secondary.cardDigits || '3446'}`;
+      if (soaBadge) soaBadge.textContent = `${primary.cardDigits || 'Card 1'}/${secondary.cardDigits || 'Card 2'}`;
 
       const hPBadge = document.getElementById('helper-primary-badge');
       if (hPBadge) hPBadge.textContent = `Primary ${pLbl}`;
@@ -4429,6 +4431,16 @@
       if (p1936Title) p1936Title.textContent = pLbl;
       const p3446Title = document.getElementById('parsed-3446-title');
       if (p3446Title) p3446Title.textContent = sLbl;
+      const p1936PayLbl = document.getElementById('parsed-1936-pay-label');
+      if (p1936PayLbl) p1936PayLbl.textContent = `${primary.name} Payment`;
+      const p1936DateLbl = document.getElementById('parsed-1936-paydate-label');
+      if (p1936DateLbl) p1936DateLbl.textContent = `${primary.name} Payment Date`;
+      const p1936CompLbl = document.getElementById('parsed-1936-computed-label');
+      if (p1936CompLbl) p1936CompLbl.textContent = `Computed ${primary.name} Charges:`;
+      const p3446PayLbl = document.getElementById('parsed-3446-pay-label');
+      if (p3446PayLbl) p3446PayLbl.textContent = `${secondary.name} Payment`;
+      const p3446DateLbl = document.getElementById('parsed-3446-paydate-label');
+      if (p3446DateLbl) p3446DateLbl.textContent = `${secondary.name} Payment Date`;
       const p3446CompLbl = document.getElementById('parsed-3446-computed-label');
       if (p3446CompLbl) p3446CompLbl.textContent = `Computed ${secondary.name} Charges:`;
 
@@ -4450,8 +4462,8 @@
         const curCard = txCardFilter.value || 'ALL';
         txCardFilter.innerHTML = `
           <option value="ALL">All Cardholders</option>
-          <option value="${escapeHtml(primary.cardDigits || '1936')}">${escapeHtml(pLbl)}</option>
-          <option value="${escapeHtml(secondary.cardDigits || '3446')}">${escapeHtml(sLbl)}</option>
+          <option value="${escapeHtml(primary.cardDigits || 'CARD1')}">${escapeHtml(pLbl)}</option>
+          <option value="${escapeHtml(secondary.cardDigits || 'CARD2')}">${escapeHtml(sLbl)}</option>
         `;
         if (Array.from(txCardFilter.options).some(o => o.value === curCard)) txCardFilter.value = curCard;
       }
@@ -4604,7 +4616,7 @@
           <div class="p-4 rounded-[12px] bg-white dark:bg-[#222226] border border-black/[0.06] dark:border-white/[0.07] shadow-sm">
             <div class="flex items-center justify-between text-[12px] text-black/55 dark:text-white/55 font-medium">
               <span class="truncate">${escapeHtml(primary.name)} Running Bal</span>
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0" style="background:${primary.color || '#007AFF'}1a;color:${primary.color || '#007AFF'}">Card ${escapeHtml(primary.cardDigits || '1936')}</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0" style="background:${primary.color || '#007AFF'}1a;color:${primary.color || '#007AFF'}">${escapeHtml(primary.cardDigits ? 'Card ' + primary.cardDigits : 'Primary')}</span>
             </div>
             <div class="mt-2 text-[22px] font-bold tracking-tight tabular-nums" style="color:${primary.color || '#007AFF'}">${formatPHP(latest.poknatRun)}</div>
             <div class="mt-1.5 flex items-center justify-between text-[11px] text-black/50 dark:text-white/50 tabular-nums">
@@ -4616,7 +4628,7 @@
           <div class="p-4 rounded-[12px] bg-white dark:bg-[#222226] border border-black/[0.06] dark:border-white/[0.07] shadow-sm">
             <div class="flex items-center justify-between text-[12px] text-black/55 dark:text-white/55 font-medium">
               <span class="truncate">${escapeHtml(secondary.name)} Running Bal</span>
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0" style="background:${secondary.color || '#AF52DE'}1a;color:${secondary.color || '#AF52DE'}">Card ${escapeHtml(secondary.cardDigits || '3446')}</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0" style="background:${secondary.color || '#AF52DE'}1a;color:${secondary.color || '#AF52DE'}">${escapeHtml(secondary.cardDigits ? 'Card ' + secondary.cardDigits : 'Secondary')}</span>
             </div>
             <div class="mt-2 text-[22px] font-bold tracking-tight tabular-nums" style="color:${secondary.color || '#AF52DE'}">${formatPHP(latest.ateRun)}</div>
             <div class="mt-1.5 flex items-center justify-between text-[11px] text-black/50 dark:text-white/50 tabular-nums">
@@ -4883,7 +4895,7 @@
               borderWidth: 2
             },
             {
-              label: `${primary.name} (${primary.cardDigits || '1936'})`,
+              label: getAccountLabel(primary),
               data: series.map(s => s.poknatRun),
               borderColor: primary.color || '#007AFF',
               backgroundColor: 'rgba(0,122,255,0.12)',
@@ -4891,7 +4903,7 @@
               borderWidth: 2
             },
             {
-              label: `${secondary.name} (${secondary.cardDigits || '3446'})`,
+              label: getAccountLabel(secondary),
               data: series.map(s => s.ateRun),
               borderColor: secondary.color || '#AF52DE',
               backgroundColor: 'rgba(175,82,222,0.12)',
@@ -4994,7 +5006,7 @@
         ai: ['AI Debt Payoff Advisor', 'Smart repayment simulator, finance charge insights & payoff plan'],
         bills: ['Bills & Cash Allocation', 'Payday deposits, savings buckets, bills & credit card payments'],
         expenses: ['Expenses Ledger', 'Searchable itemized expense log by account'],
-        soa: ['SOA Formula Helper', 'Quick calculator for Card 1936 and Card 3446 statement charges'],
+        soa: ['SOA Formula Helper', 'Quick calculator for Card 1 and Card 2 statement charges'],
         accounts: ['Accounts & Names', 'Customize cardholder names, card digits & accent colors'],
         profile: ['Profile & Security', 'Manage credentials, PIN/email recovery, column locks & hot-updates']
       }[active] || ['BDO Credit Card Tracker', ''];
