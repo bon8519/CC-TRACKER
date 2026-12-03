@@ -507,8 +507,8 @@
       <!-- Top Fixed Unified Toolbar (Sleek Single-Row iOS Bar on Mobile, Full Toolbar on Desktop) -->
       <header class="mac-toolbar ios-safe-top sticky top-0 z-30 px-3.5 sm:px-6 py-2.5 sm:py-3 border-b border-black/[0.08] dark:border-white/[0.08] flex items-center justify-between gap-2 sm:gap-3 shrink-0">
         <div class="flex items-center gap-2 min-w-0 flex-1">
-          <button onclick="toggleSidebarDrawer()" title="Toggle Sidebar" class="p-1.5 rounded-lg hover:bg-black/[0.05] dark:hover:bg-white/[0.08] text-black/65 dark:text-white/65 transition shrink-0">
-            <i data-lucide="panel-left" class="w-4 h-4"></i>
+          <button id="sidebar-toggle-btn" onclick="toggleSidebarDrawer()" title="Toggle Menu" aria-label="Toggle Menu" class="p-2.5 rounded-xl bg-black/[0.05] dark:bg-white/[0.08] hover:bg-black/[0.1] dark:hover:bg-white/[0.14] text-black/80 dark:text-white/85 active:scale-95 transition shrink-0 cursor-pointer">
+            <i data-lucide="panel-left" class="w-6 h-6"></i>
           </button>
           <div class="min-w-0">
             <h1 id="page-title" class="text-[15px] sm:text-[17px] font-semibold tracking-tight truncate">BDO Credit Card Tracker</h1>
@@ -5503,6 +5503,18 @@
     // =========================================================================
     // 11. KEYBOARD SHORTCUTS & INITIALIZATION
     // =========================================================================
+    if (!window.__BDO_SIDEBAR_AUTOCLOSE_BOUND__) {
+      window.__BDO_SIDEBAR_AUTOCLOSE_BOUND__ = true;
+      document.addEventListener('click', (e) => {
+        const sb = document.getElementById('mac-sidebar');
+        if (!sb || !sb.classList.contains('mobile-open')) return;
+        const btn = e.target && e.target.closest ? e.target.closest('#mac-sidebar button') : null;
+        if (btn && btn.id !== 'dark-mode-toggle-btn') {
+          closeMobileSidebar();
+        }
+      });
+    }
+
     if (!window.__BDO_KEYDOWN_BOUND__) {
       window.__BDO_KEYDOWN_BOUND__ = true;
       document.addEventListener('keydown', (e) => {
