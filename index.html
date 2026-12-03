@@ -133,7 +133,25 @@
     .touch-scroll {
       -webkit-overflow-scrolling: touch;
     }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
     @media (max-width: 767px) {
+      body {
+        font-size: 15px;
+      }
+      #bdo-kpi-grid .text-\[12px\] { font-size: 13.5px; }
+      #bdo-kpi-grid .text-\[11px\] { font-size: 12.5px; }
+      #bdo-kpi-grid .text-\[22px\] { font-size: 26px; }
+      #mac-sidebar button.nav-item {
+        padding-top: 0.7rem;
+        padding-bottom: 0.7rem;
+        font-size: 14.5px;
+      }
       #mac-sidebar {
         position: fixed;
         top: 0;
@@ -456,11 +474,11 @@
       <!-- Bottom Workbook File Actions -->
       <div class="p-3 border-t border-black/[0.07] dark:border-white/[0.07] space-y-1.5 mt-3">
         <input type="file" id="xlsx-file-input" accept=".xlsx,.xls,.csv,.json" class="hidden" onchange="handleImportXLSX(event)" />
-        <button onclick="openReceiptPreviewModal()" class="w-full flex items-center justify-center gap-2 px-3 py-1.5 rounded-[7px] text-[12px] font-medium bg-[#AF52DE] hover:bg-[#993ec9] text-white shadow-sm transition">
+        <button onclick="closeMobileSidebar(); openReceiptPreviewModal()" class="w-full flex items-center justify-center gap-2 px-3 py-1.5 rounded-[7px] text-[12px] font-medium bg-[#AF52DE] hover:bg-[#993ec9] text-white shadow-sm transition">
           <i data-lucide="file-badge" class="w-3.5 h-3.5"></i>
           <span>Individual Statement</span>
         </button>
-        <button onclick="manualSaveAllData(true)" class="w-full flex items-center justify-center gap-2 px-3 py-1.5 rounded-[7px] text-[12px] font-medium bg-[#34C759] hover:bg-[#2db34e] text-white shadow-sm transition">
+        <button onclick="closeMobileSidebar(); manualSaveAllData(true)" class="w-full flex items-center justify-center gap-2 px-3 py-1.5 rounded-[7px] text-[12px] font-medium bg-[#34C759] hover:bg-[#2db34e] text-white shadow-sm transition">
           <i data-lucide="save" class="w-3.5 h-3.5"></i>
           <span>Save Backup (.json)</span>
         </button>
@@ -468,15 +486,15 @@
           <i data-lucide="upload" class="w-3.5 h-3.5 text-[#007AFF]"></i>
           <span>Import .xlsx / .json</span>
         </button>
-        <button onclick="exportWorkbookXLSX()" class="w-full flex items-center justify-center gap-2 px-3 py-1.5 rounded-[7px] text-[12px] font-medium bg-[#007AFF] hover:bg-[#0066D6] text-white shadow-sm transition">
+        <button onclick="closeMobileSidebar(); exportWorkbookXLSX()" class="w-full flex items-center justify-center gap-2 px-3 py-1.5 rounded-[7px] text-[12px] font-medium bg-[#007AFF] hover:bg-[#0066D6] text-white shadow-sm transition">
           <i data-lucide="download" class="w-3.5 h-3.5"></i>
           <span>Export .xlsx</span>
         </button>
-        <button onclick="lockApplication()" class="w-full flex items-center justify-center gap-1.5 px-3 py-1 rounded-[7px] text-[11px] font-medium text-black/60 dark:text-white/60 hover:text-[#007AFF] hover:bg-[#007AFF]/10 transition">
+        <button onclick="closeMobileSidebar(); lockApplication()" class="w-full flex items-center justify-center gap-1.5 px-3 py-1 rounded-[7px] text-[11px] font-medium text-black/60 dark:text-white/60 hover:text-[#007AFF] hover:bg-[#007AFF]/10 transition">
           <i data-lucide="lock" class="w-3 h-3"></i>
           <span>Lock App</span>
         </button>
-        <button onclick="resetToWorkbookDefaults()" class="w-full flex items-center justify-center gap-1.5 px-3 py-1 rounded-[7px] text-[11px] font-medium text-black/50 dark:text-white/50 hover:text-[#FF3B30] hover:bg-[#FF3B30]/10 transition">
+        <button onclick="closeMobileSidebar(); resetToWorkbookDefaults()" class="w-full flex items-center justify-center gap-1.5 px-3 py-1 rounded-[7px] text-[11px] font-medium text-black/50 dark:text-white/50 hover:text-[#FF3B30] hover:bg-[#FF3B30]/10 transition">
           <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
           <span>Reset to Workbook Defaults</span>
         </button>
@@ -552,7 +570,7 @@
       </header>
 
       <!-- Scrollable View Container -->
-      <div class="flex-1 overflow-y-auto touch-scroll p-3.5 sm:p-6 pb-24 md:pb-6 space-y-5 sm:space-y-6">
+      <div id="main-scroll-container" class="flex-1 overflow-y-auto touch-scroll p-3.5 sm:p-6 pb-28 md:pb-6 space-y-5 sm:space-y-6 scroll-smooth">
 
         <!-- ========================================================= -->
         <!-- TAB 1: BDO CREDIT CARD TRACKER                            -->
@@ -591,11 +609,14 @@
               </div>
             </div>
 
-            <div class="px-4 py-2 border-b border-black/[0.05] dark:border-white/[0.06] flex items-center justify-between md:hidden text-[11px]">
-              <span class="text-black/55 dark:text-white/55 font-medium">Mobile View</span>
-              <button type="button" id="mobile-ledger-mode-btn" onclick="toggleMobileLedgerMode()" class="px-2.5 py-1 rounded-md bg-[#007AFF]/10 text-[#007AFF] font-semibold">Switch to Full Table</button>
+            <div class="px-4 py-2.5 border-b border-black/[0.05] dark:border-white/[0.06] flex items-center justify-between md:hidden text-[12px]">
+              <span id="mobile-carousel-counter" class="text-black/60 dark:text-white/60 font-semibold">Swipe cards ← →</span>
+              <button type="button" id="mobile-ledger-mode-btn" onclick="toggleMobileLedgerMode()" class="px-3 py-1.5 rounded-lg bg-[#007AFF]/12 text-[#007AFF] font-semibold active:scale-95 transition">Full Table</button>
             </div>
-            <div id="bdo-mobile-cards" class="md:hidden p-3 space-y-3"></div>
+            <div id="bdo-mobile-cards-wrap" class="md:hidden">
+              <div id="bdo-mobile-cards" onscroll="updateMobileCardIndicator()" class="flex overflow-x-auto snap-x snap-mandatory gap-3.5 px-3.5 py-4 touch-scroll no-scrollbar"></div>
+              <div id="bdo-mobile-carousel-dots" class="flex items-center justify-center gap-1.5 pb-3.5"></div>
+            </div>
             <div id="bdo-desktop-table-wrap" class="hidden md:block overflow-x-auto touch-scroll w-full">
               <table class="min-w-[1260px] w-full text-[12px] text-left border-collapse whitespace-nowrap">
                 <thead id="bdo-ledger-thead"></thead>
@@ -1479,25 +1500,25 @@
   <!-- ===================================================================== -->
   <!-- iPHONE BOTTOM TAB BAR & MORE TOOLS SHEET (MOBILE-FIRST NAVIGATION)    -->
   <!-- ===================================================================== -->
-  <nav id="mobile-bottom-nav" class="ios-bottom-bar md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-black/[0.09] dark:border-white/[0.1] px-2 pt-1.5 grid grid-cols-5 gap-1 select-none">
-    <button id="mnav-bdo" type="button" onclick="switchTab('bdo')" class="flex flex-col items-center justify-center py-1 rounded-lg text-[#007AFF] font-semibold text-[10px] gap-0.5 cursor-pointer">
-      <i data-lucide="credit-card" class="w-5 h-5"></i>
+  <nav id="mobile-bottom-nav" class="ios-bottom-bar md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-black/[0.09] dark:border-white/[0.1] px-2 pt-2 grid grid-cols-5 gap-1 select-none">
+    <button id="mnav-bdo" type="button" onclick="switchTab('bdo')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-[#007AFF] font-semibold text-[11px] gap-1 active:scale-95 transition cursor-pointer">
+      <i data-lucide="credit-card" class="w-[22px] h-[22px]"></i>
       <span>Ledger</span>
     </button>
-    <button id="mnav-transactions" type="button" onclick="switchTab('transactions')" class="flex flex-col items-center justify-center py-1 rounded-lg text-black/55 dark:text-white/55 font-medium text-[10px] gap-0.5 cursor-pointer">
-      <i data-lucide="list-ordered" class="w-5 h-5"></i>
+    <button id="mnav-transactions" type="button" onclick="switchTab('transactions')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-black/60 dark:text-white/60 font-medium text-[11px] gap-1 active:scale-95 transition cursor-pointer">
+      <i data-lucide="list-ordered" class="w-[22px] h-[22px]"></i>
       <span>eSOA</span>
     </button>
-    <button id="mnav-ai" type="button" onclick="switchTab('ai')" class="flex flex-col items-center justify-center py-1 rounded-lg text-black/55 dark:text-white/55 font-medium text-[10px] gap-0.5 cursor-pointer">
-      <i data-lucide="sparkles" class="w-5 h-5"></i>
+    <button id="mnav-ai" type="button" onclick="switchTab('ai')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-black/60 dark:text-white/60 font-medium text-[11px] gap-1 active:scale-95 transition cursor-pointer">
+      <i data-lucide="sparkles" class="w-[22px] h-[22px]"></i>
       <span>AI Plan</span>
     </button>
-    <button id="mnav-more" type="button" onclick="openMobileMoreSheet()" class="flex flex-col items-center justify-center py-1 rounded-lg text-black/55 dark:text-white/55 font-medium text-[10px] gap-0.5 cursor-pointer">
-      <i data-lucide="layout-grid" class="w-5 h-5"></i>
+    <button id="mnav-more" type="button" onclick="openMobileMoreSheet()" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-black/60 dark:text-white/60 font-medium text-[11px] gap-1 active:scale-95 transition cursor-pointer">
+      <i data-lucide="layout-grid" class="w-[22px] h-[22px]"></i>
       <span>More</span>
     </button>
-    <button id="mnav-profile" type="button" onclick="switchTab('profile')" class="flex flex-col items-center justify-center py-1 rounded-lg text-black/55 dark:text-white/55 font-medium text-[10px] gap-0.5 cursor-pointer">
-      <i data-lucide="user-cog" class="w-5 h-5"></i>
+    <button id="mnav-profile" type="button" onclick="switchTab('profile')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-black/60 dark:text-white/60 font-medium text-[11px] gap-1 active:scale-95 transition cursor-pointer">
+      <i data-lucide="user-cog" class="w-[22px] h-[22px]"></i>
       <span>Profile</span>
     </button>
   </nav>
@@ -1768,19 +1789,22 @@
       document.getElementById('recover-account-step')?.classList.add('hidden');
       document.getElementById('loading-screen-step')?.classList.add('hidden');
       closeMobileSidebar();
+      closeMobileMoreSheet();
+      const scrollEl = document.getElementById('main-scroll-container');
+      if (scrollEl && window.innerWidth < 768) scrollEl.scrollTop = 0;
       ['bdo', 'transactions', 'ai', 'profile'].forEach(t => {
         const mBtn = document.getElementById(`mnav-${t}`);
         if (!mBtn) return;
         mBtn.className = t === active
-          ? 'flex flex-col items-center justify-center py-1 rounded-lg text-[#007AFF] font-semibold text-[10px] gap-0.5 cursor-pointer'
-          : 'flex flex-col items-center justify-center py-1 rounded-lg text-black/55 dark:text-white/55 font-medium text-[10px] gap-0.5 cursor-pointer';
+          ? 'flex flex-col items-center justify-center py-1.5 rounded-xl text-[#007AFF] font-semibold text-[11px] gap-1 active:scale-95 transition cursor-pointer'
+          : 'flex flex-col items-center justify-center py-1.5 rounded-xl text-black/60 dark:text-white/60 font-medium text-[11px] gap-1 active:scale-95 transition cursor-pointer';
       });
       const moreBtn = document.getElementById('mnav-more');
       if (moreBtn) {
         const isMoreActive = ['bills', 'expenses', 'soa', 'accounts'].includes(active);
         moreBtn.className = isMoreActive
-          ? 'flex flex-col items-center justify-center py-1 rounded-lg text-[#007AFF] font-semibold text-[10px] gap-0.5 cursor-pointer'
-          : 'flex flex-col items-center justify-center py-1 rounded-lg text-black/55 dark:text-white/55 font-medium text-[10px] gap-0.5 cursor-pointer';
+          ? 'flex flex-col items-center justify-center py-1.5 rounded-xl text-[#007AFF] font-semibold text-[11px] gap-1 active:scale-95 transition cursor-pointer'
+          : 'flex flex-col items-center justify-center py-1.5 rounded-xl text-black/60 dark:text-white/60 font-medium text-[11px] gap-1 active:scale-95 transition cursor-pointer';
       }
       safeCreateIcons();
     }
@@ -4484,40 +4508,93 @@
       }
 
       const mobileCards = document.getElementById('bdo-mobile-cards');
+      const mobileDots = document.getElementById('bdo-mobile-carousel-dots');
+      const mobileCounter = document.getElementById('mobile-carousel-counter');
       if (mobileCards) {
         if (series.length === 0) {
-          mobileCards.innerHTML = `<div class="py-6 text-center text-[12px] text-black/45 dark:text-white/45">No statement months yet. Tap <strong>Upload Statement (PDF)</strong> or <strong>Add New Month</strong> above.</div>`;
+          mobileCards.innerHTML = `<div class="w-full py-10 px-4 text-center text-[14px] text-black/50 dark:text-white/50">No statement months yet. Tap <strong>eSOA</strong> or <strong>+</strong> at the top to add your first statement.</div>`;
+          if (mobileDots) mobileDots.innerHTML = '';
+          if (mobileCounter) mobileCounter.textContent = '0 Statements';
         } else {
-          mobileCards.innerHTML = series.map((r) => {
+          mobileCards.innerHTML = series.map((r, sIdx) => {
             const isMatched = Math.abs(r.diff) < 0.02;
             const statusPill = isMatched
-              ? `<span class="px-2 py-0.5 rounded-full bg-[#34C759]/15 text-[#34C759] text-[10px] font-bold">Matched ✓</span>`
-              : `<span class="px-2 py-0.5 rounded-full bg-[#FF9500]/15 text-[#FF9500] text-[10px] font-semibold">Δ ${formatPHP(r.diff)}</span>`;
+              ? `<span class="px-2.5 py-1 rounded-full bg-[#34C759]/15 text-[#34C759] text-[12px] font-bold">Matched ✓</span>`
+              : `<span class="px-2.5 py-1 rounded-full bg-[#FF9500]/15 text-[#FF9500] text-[12px] font-semibold">Δ ${formatPHP(r.diff)}</span>`;
             return `
-              <div class="p-3 rounded-xl bg-[#F9F9FB] dark:bg-[#18181B] border border-black/[0.06] dark:border-white/[0.08] space-y-2 text-[12px] tabular-nums">
+              <div data-card-idx="${sIdx}" class="w-[88%] shrink-0 snap-center p-4 rounded-2xl bg-[#F9F9FB] dark:bg-[#18181B] border border-black/[0.08] dark:border-white/[0.1] shadow-sm space-y-3.5 tabular-nums">
                 <div class="flex items-center justify-between gap-2">
-                  <div class="font-bold text-[14px]">${escapeHtml(r.month)}</div>
+                  <div>
+                    <div class="text-[11px] font-semibold uppercase tracking-wider text-black/45 dark:text-white/45">Statement ${sIdx + 1} of ${series.length}</div>
+                    <div class="font-bold text-[19px] tracking-tight">${escapeHtml(r.month)}</div>
+                  </div>
                   <div class="flex items-center gap-1.5">
                     ${statusPill}
-                    <button type="button" onclick="openMonthModal(${r.idx})" class="p-1.5 rounded-lg bg-[#007AFF]/10 text-[#007AFF]" title="Edit"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                    <button type="button" onclick="deleteMonthRow(${r.idx})" class="p-1.5 rounded-lg bg-[#FF3B30]/10 text-[#FF3B30]" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                    <button type="button" onclick="openMonthModal(${r.idx})" class="p-2 rounded-xl bg-[#007AFF]/12 text-[#007AFF] active:scale-95 transition" title="Edit"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                    <button type="button" onclick="deleteMonthRow(${r.idx})" class="p-2 rounded-xl bg-[#FF3B30]/12 text-[#FF3B30] active:scale-95 transition" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                   </div>
                 </div>
-                <div class="grid grid-cols-2 gap-2 pt-1 border-t border-black/[0.06] dark:border-white/[0.07]">
-                  <div><div class="text-[10px] text-black/50 dark:text-white/50">Actual SOA</div><div class="font-bold">${formatPHP(r.actualSOA)}</div></div>
-                  <div class="text-right"><div class="text-[10px] text-black/50 dark:text-white/50">Total Run Bal</div><div class="font-bold">${formatPHP(r.totalRun)}</div></div>
-                  <div><div class="text-[10px]" style="color:${escapeHtml(primary.color || '#007AFF')}">${escapeHtml(primary.name)} Chg / Pay</div><div class="font-semibold">${formatPHP(r.basePoknatChg)} <span class="text-[#34C759]">(-${formatPHP(r.poknatPay)})</span></div></div>
-                  <div class="text-right"><div class="text-[10px]" style="color:${escapeHtml(primary.color || '#007AFF')}">${escapeHtml(primary.name)} Run Bal</div><div class="font-bold" style="color:${escapeHtml(primary.color || '#007AFF')}">${formatPHP(r.poknatRun)}</div></div>
-                  <div><div class="text-[10px]" style="color:${escapeHtml(secondary.color || '#AF52DE')}">${escapeHtml(secondary.name)} Chg / Pay</div><div class="font-semibold">${formatPHP(r.baseAteChg)} <span class="text-[#34C759]">(-${formatPHP(r.atePay)})</span></div></div>
-                  <div class="text-right"><div class="text-[10px]" style="color:${escapeHtml(secondary.color || '#AF52DE')}">${escapeHtml(secondary.name)} Run Bal</div><div class="font-bold" style="color:${escapeHtml(secondary.color || '#AF52DE')}">${formatPHP(r.ateRun)}</div></div>
+
+                <div class="grid grid-cols-2 gap-3 p-3 rounded-xl bg-white dark:bg-[#222226] border border-black/[0.05] dark:border-white/[0.07]">
+                  <div>
+                    <div class="text-[12px] text-black/55 dark:text-white/55">Actual SOA</div>
+                    <div class="text-[18px] font-bold mt-0.5">${formatPHP(r.actualSOA)}</div>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-[12px] text-black/55 dark:text-white/55">Total Run Bal</div>
+                    <div class="text-[18px] font-bold mt-0.5">${formatPHP(r.totalRun)}</div>
+                  </div>
                 </div>
-                <div class="flex items-center justify-between text-[10px] text-black/50 dark:text-white/50 pt-1 border-t border-black/[0.05] dark:border-white/[0.06]">
-                  <span>Fin Chg: <strong class="text-[#FF9500]">${formatPHP(r.finChg)}</strong></span>
-                  <span>Dates: ${escapeHtml(r.poknatDate || '—')} / ${escapeHtml(r.ateDate || '—')}</span>
+
+                <div class="space-y-2.5 text-[14px]">
+                  <div class="p-3 rounded-xl bg-white/75 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.06] space-y-1">
+                    <div class="flex items-center justify-between">
+                      <span class="font-semibold" style="color:${escapeHtml(primary.color || '#007AFF')}">${escapeHtml(getAccountLabel(primary))}</span>
+                      <span class="font-bold text-[16px]" style="color:${escapeHtml(primary.color || '#007AFF')}">${formatPHP(r.poknatRun)}</span>
+                    </div>
+                    <div class="flex items-center justify-between text-[13px] text-black/65 dark:text-white/65">
+                      <span>Chg: <strong>${formatPHP(r.basePoknatChg)}</strong></span>
+                      <span>Pay: <strong class="text-[#34C759]">-${formatPHP(r.poknatPay)}</strong></span>
+                    </div>
+                    <div class="text-[11px] text-black/45 dark:text-white/45">Pay Date: ${escapeHtml(r.poknatDate || '—')}</div>
+                  </div>
+
+                  <div class="p-3 rounded-xl bg-white/75 dark:bg-white/[0.04] border border-black/[0.05] dark:border-white/[0.06] space-y-1">
+                    <div class="flex items-center justify-between">
+                      <span class="font-semibold" style="color:${escapeHtml(secondary.color || '#AF52DE')}">${escapeHtml(getAccountLabel(secondary))}</span>
+                      <span class="font-bold text-[16px]" style="color:${escapeHtml(secondary.color || '#AF52DE')}">${formatPHP(r.ateRun)}</span>
+                    </div>
+                    <div class="flex items-center justify-between text-[13px] text-black/65 dark:text-white/65">
+                      <span>Chg: <strong>${formatPHP(r.baseAteChg)}</strong></span>
+                      <span>Pay: <strong class="text-[#34C759]">-${formatPHP(r.atePay)}</strong></span>
+                    </div>
+                    <div class="text-[11px] text-black/45 dark:text-white/45">Pay Date: ${escapeHtml(r.ateDate || '—')}</div>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between text-[13px] pt-2 border-t border-black/[0.06] dark:border-white/[0.07]">
+                  <span class="text-black/60 dark:text-white/60">Finance Charge</span>
+                  <span class="font-bold text-[#FF9500]">${formatPHP(r.finChg)}</span>
                 </div>
               </div>
             `;
           }).join('');
+
+          if (mobileDots) {
+            mobileDots.innerHTML = series.map((_, i) => `
+              <button type="button" onclick="scrollMobileCardTo(${i})" aria-label="Card ${i + 1}" class="h-2 rounded-full transition-all ${i === series.length - 1 ? 'w-5 bg-[#007AFF]' : 'w-2 bg-black/20 dark:bg-white/25'}"></button>
+            `).join('');
+          }
+          if (mobileCounter) {
+            mobileCounter.textContent = `Swipe ← → (${series.length} of ${series.length})`;
+          }
+          // Start carousel smoothly at the latest month
+          setTimeout(() => {
+            if (mobileCards.scrollWidth > mobileCards.clientWidth) {
+              mobileCards.scrollLeft = mobileCards.scrollWidth;
+              updateMobileCardIndicator();
+            }
+          }, 30);
         }
       }
 
@@ -4744,14 +4821,48 @@
     }
 
     function toggleMobileLedgerMode() {
-      const cards = document.getElementById('bdo-mobile-cards');
+      const cardsWrap = document.getElementById('bdo-mobile-cards-wrap');
       const tbl = document.getElementById('bdo-desktop-table-wrap');
       const btn = document.getElementById('mobile-ledger-mode-btn');
-      if (!cards || !tbl || !btn) return;
+      if (!cardsWrap || !tbl || !btn) return;
       const showingTable = !tbl.classList.contains('hidden');
       tbl.classList.toggle('hidden', showingTable);
-      cards.classList.toggle('hidden', !showingTable);
-      btn.textContent = showingTable ? 'Switch to Full Table' : 'Switch to Card View';
+      cardsWrap.classList.toggle('hidden', !showingTable);
+      btn.textContent = showingTable ? 'Full Table' : 'Swipe Cards';
+    }
+
+    function updateMobileCardIndicator() {
+      const scroller = document.getElementById('bdo-mobile-cards');
+      const dotsWrap = document.getElementById('bdo-mobile-carousel-dots');
+      const counter = document.getElementById('mobile-carousel-counter');
+      if (!scroller) return;
+      const cards = Array.from(scroller.querySelectorAll('[data-card-idx]'));
+      if (!cards.length) return;
+      const center = scroller.scrollLeft + scroller.clientWidth / 2;
+      let activeIdx = 0;
+      let bestDist = Infinity;
+      cards.forEach((card, i) => {
+        const cardCenter = card.offsetLeft + card.offsetWidth / 2;
+        const d = Math.abs(cardCenter - center);
+        if (d < bestDist) { bestDist = d; activeIdx = i; }
+      });
+      if (counter) counter.textContent = `Swipe ← → (${activeIdx + 1} of ${cards.length})`;
+      if (dotsWrap) {
+        Array.from(dotsWrap.children).forEach((dot, i) => {
+          dot.className = i === activeIdx
+            ? 'h-2 w-5 rounded-full bg-[#007AFF] transition-all'
+            : 'h-2 w-2 rounded-full bg-black/20 dark:bg-white/25 transition-all';
+        });
+      }
+    }
+
+    function scrollMobileCardTo(idx) {
+      const scroller = document.getElementById('bdo-mobile-cards');
+      if (!scroller) return;
+      const card = scroller.querySelector(`[data-card-idx="${idx}"]`);
+      if (card) {
+        card.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
     }
 
     function initIosPwaManifestAndIcon() {
@@ -5583,7 +5694,9 @@
       openMobileMoreSheet,
       closeMobileMoreSheet,
       toggleMobileLedgerMode,
-      initIosPwaManifestAndIcon
+      initIosPwaManifestAndIcon,
+      updateMobileCardIndicator,
+      scrollMobileCardTo
     });
   })();
   </script>
