@@ -3706,28 +3706,127 @@
       showToast('Cleared isolated transactions & saved eSOA archive');
     }
 
+    function simulateDebtPayoff(totalBalance, monthlyPayment, monthlyRatePct) {
+      const startBal = Math.max(0, round2(Number(totalBalance) || 0));
+      const pay = Math.max(0, round2(Number(monthlyPayment) || 0));
+      const rate = Math.max(0, (Number(monthlyRatePct) || 0) / 100);
+      if (startBal <= 0.01) return { months: 0, totalInterest: 0, unreachable: false };
+      if (pay <= 0) return { months: 0, totalInterest: 0, unreachable: true };
+      const firstMonthInt = round2(startBal * rate);
+      if (rate > 0 && pay <= firstMonthInt) {
+        return { months: Infinity, totalInterest: Infinity, unreachable: true, minToCoverInterest: round2(firstMonthInt + 100) };
+      }
+      let bal = startBal;
+      let months = 0;
+      let totalInterest = 0;
+      while (bal > 0.01 && months < 180) {
+        months++;
+        const interest = months === 1 ? 0 : round2(bal * rate);
+        totalInterest = round2(totalInterest + interest);
+        bal = round2(bal + interest - pay);
+      }
+      return { months, totalInterest, unreachable: bal > 0.01 };
+    }
+
+    function computeMonthlyPaymentForMonths(balance, targetMonths, monthlyRatePct) {
+      const B = Math.max(0, Number(balance) || 0);
+      const n = Math.max(1, Math.min(120, Math.round(Number(targetMonths) || 4)));
+      const r = Math.max(0, (Number(monthlyRatePct) || 0) / 100);
+      if (B <= 0.01) return 0;
+      if (r <= 0) return round2(B / n);
+      return round2((B * r) / (1 - Math.pow(1 + r, -n)));
+    }
+
+    function computeStrategySplit(poknatBal, ateBal, budget, mode) {
+      const pBal = Math.max(0, round2(poknatBal));
+      const aBal = Math.max(0, round2(ateBal));
+      const total = round2(pBal + aBal);
+      if (total <= 0.01 || budget <= 0) return { poknatPay: 0, atePay: 0 };
+
+      if (mode === 'proportional') {
+        const pShare = round2(budget * (pBal / total));
+        return { poknatPay: Math.min(pBal, pShare), atePay: Math.min(aBal, round2(budget - pShare)) };
+      }
+      if (mode === 'snowball') {
+        // Clear smaller balance first, put remainder on larger balance
+        if (pBal > 0 && (aBal === 0 || pBal <= aBal)) {
+          const pPay = Math.min(pBal, budget);
+          return { poknatPay: round2(pPay), atePay: round2(Math.min(aBal, Math.max(0, budget - pPay))) };
+        }
+        const aPay = Math.min(aBal, budget);
+        return { poknatPay: round2(Math.min(pBal, Math.max(0, budget - aPay))), atePay: round2(aPay) };
+      }
+      // Avalanche: target larger balance first (higher interest drag)
+      if (aBal >= pBal) {
+        const aPay = Math.min(aBal, budget);
+        return { poknatPay: round2(Math.min(pBal, Math.max(0, budget - aPay))), atePay: round2(aPay) };
+      }
+      const pPay = Math.min(pBal, budget);
+      return { poknatPay: round2(pPay), atePay: round2(Math.min(aBal, Math.max(0, budget - pPay))) };
+    }
+
     function renderAiAdvisorView(notify = false) {
       const series = computeBdoSeries();
-      const latest = series[series.length - 1] || { poknatRun: 0, ateRun: 0, totalRun: 0 };
-      const rate = (parseFloat(document.getElementById('ai-interest-rate')?.value) || 3.0) / 100;
+      const latest = series[series.length - 1] || { month: 'None', poknatRun: 0, ateRun: 0, totalRun: 0 };
+      const ratePct = parseFloat(document.getElementById('ai-interest-rate')?.value) || 3.0;
+      const rate = ratePct / 100;
+      const totalFinYTD = round2(series.reduce((s, r) => s + (Number(r.finChg) || 0), 0));
+      const avgMonthlyPay = series.length > 0
+        ? round2(series.reduce((s, r) => s + (Number(r.poknatPay) || 0) + (Number(r.atePay) || 0), 0) / series.length)
+        : 0;
+      const estNextFin = round2(Math.max(0, latest.totalRun) * rate);
+
       const diag = document.getElementById('ai-diagnostics-grid');
       if (diag) {
         diag.innerHTML = `
           <div class="p-4 rounded-[12px] bg-white dark:bg-[#222226] border border-black/[0.07] dark:border-white/[0.08] shadow-sm">
             <div class="text-[11px] text-black/55 dark:text-white/55">Combined Running Balance</div>
             <div class="text-[19px] font-bold text-[#007AFF] tabular-nums mt-1">${formatPHP(latest.totalRun)}</div>
+            <div class="text-[10px] text-black/45 dark:text-white/45 mt-0.5">As of ${escapeHtml(latest.month || 'Latest')}</div>
           </div>
           <div class="p-4 rounded-[12px] bg-white dark:bg-[#222226] border border-black/[0.07] dark:border-white/[0.08] shadow-sm">
-            <div class="text-[11px] text-black/55 dark:text-white/55">Est. Monthly Finance Charge</div>
-            <div class="text-[19px] font-bold text-[#FF9500] tabular-nums mt-1">${formatPHP(round2(latest.totalRun * rate))}</div>
+            <div class="text-[11px] text-black/55 dark:text-white/55">Est. Next Finance Charge (${ratePct.toFixed(1)}%)</div>
+            <div class="text-[19px] font-bold text-[#FF9500] tabular-nums mt-1">${formatPHP(estNextFin)}</div>
+            <div class="text-[10px] text-black/45 dark:text-white/45 mt-0.5">If balance rolls over unpaid</div>
+          </div>
+          <div class="p-4 rounded-[12px] bg-white dark:bg-[#222226] border border-black/[0.07] dark:border-white/[0.08] shadow-sm">
+            <div class="text-[11px] text-black/55 dark:text-white/55">Total Finance Charges Paid</div>
+            <div class="text-[19px] font-bold text-[#FF3B30] tabular-nums mt-1">${formatPHP(totalFinYTD)}</div>
+            <div class="text-[10px] text-black/45 dark:text-white/45 mt-0.5">Across ${series.length} ledger month(s)</div>
+          </div>
+          <div class="p-4 rounded-[12px] bg-white dark:bg-[#222226] border border-black/[0.07] dark:border-white/[0.08] shadow-sm">
+            <div class="text-[11px] text-black/55 dark:text-white/55">Avg. Monthly Payment</div>
+            <div class="text-[19px] font-bold text-[#34C759] tabular-nums mt-1">${formatPHP(avgMonthlyPay)}</div>
+            <div class="text-[10px] text-black/45 dark:text-white/45 mt-0.5">Combined cardholder velocity</div>
           </div>
         `;
       }
+
       const rec = document.getElementById('ai-recommendations-list');
       if (rec) {
         const p = getPrimaryAccount();
         const s = getSecondaryAccount();
-        rec.innerHTML = `<div class="p-3 rounded-xl bg-[#F5F5F7] dark:bg-[#18181B]"><strong>Current Split:</strong> ${escapeHtml(p.name)} owes <strong>${formatPHP(latest.poknatRun)}</strong> and ${escapeHtml(s.name)} owes <strong>${formatPHP(latest.ateRun)}</strong>.</div>`;
+        const pPct = latest.totalRun > 0 ? Math.round((Math.max(0, latest.poknatRun) / latest.totalRun) * 100) : 0;
+        const sPct = latest.totalRun > 0 ? Math.round((Math.max(0, latest.ateRun) / latest.totalRun) * 100) : 0;
+        const pay4Mo = computeMonthlyPaymentForMonths(latest.totalRun, 4, ratePct);
+        const biggerHolder = latest.ateRun >= latest.poknatRun ? s : p;
+        const biggerBal = Math.max(latest.poknatRun, latest.ateRun);
+
+        if (latest.totalRun <= 0.01) {
+          rec.innerHTML = `<div class="p-3.5 rounded-xl bg-[#34C759]/10 border border-[#34C759]/25 text-[#1D1D1F] dark:text-white"><strong>Zero Balance!</strong> You have no outstanding balance on your ledger right now. Upload a statement or add a month to generate payoff recommendations.</div>`;
+        } else {
+          rec.innerHTML = `
+            <div class="p-3 rounded-xl bg-[#F5F5F7] dark:bg-[#18181B]">
+              <strong>1. Current Balance Split:</strong> ${escapeHtml(p.name)} holds <strong>${formatPHP(latest.poknatRun)}</strong> (${pPct}%) and ${escapeHtml(s.name)} holds <strong>${formatPHP(latest.ateRun)}</strong> (${sPct}%).
+            </div>
+            <div class="p-3 rounded-xl bg-[#FF9500]/10 border border-[#FF9500]/20">
+              <strong>2. Priority Focus (${escapeHtml(biggerHolder.name)}):</strong> ${escapeHtml(biggerHolder.name)} carries <strong>${formatPHP(biggerBal)}</strong>, generating roughly <strong>${formatPHP(round2(biggerBal * rate))}</strong>/month in BDO finance charges. Prioritizing this card cuts interest fastest.
+            </div>
+            <div class="p-3 rounded-xl bg-[#007AFF]/10 border border-[#007AFF]/20">
+              <strong>3. 4-Month Debt-Free Target:</strong> Paying <strong>${formatPHP(pay4Mo)}/month</strong> combined (with no new revolving charges) clears <strong>${formatPHP(latest.totalRun)}</strong> in 4 months.
+            </div>
+          `;
+        }
       }
       updateAiSimulator();
       if (notify) showToast('AI Debt Payoff Analysis refreshed');
@@ -3735,19 +3834,55 @@
 
     function updateAiSimulator() {
       const series = computeBdoSeries();
-      const latest = series[series.length - 1] || { totalRun: 0 };
+      const latest = series[series.length - 1] || { poknatRun: 0, ateRun: 0, totalRun: 0 };
       const budget = parseFloat(document.getElementById('ai-monthly-budget-slider')?.value) || 35000;
       const ratePct = parseFloat(document.getElementById('ai-interest-rate')?.value) || 3.0;
+      const mode = document.getElementById('ai-strategy-mode')?.value || 'avalanche';
+      const p = getPrimaryAccount();
+      const s = getSecondaryAccount();
+
       const lbl = document.getElementById('ai-monthly-budget-val');
       if (lbl) lbl.textContent = formatPHP(budget);
-      let bal = latest.totalRun;
-      let months = 0;
-      while (bal > 0.01 && months < 120) {
-        months++;
-        bal = round2(bal + (months === 1 ? 0 : round2(bal * (ratePct / 100))) - budget);
-      }
+
+      const sim = simulateDebtPayoff(latest.totalRun, budget, ratePct);
+      const split = computeStrategySplit(latest.poknatRun, latest.ateRun, budget, mode);
+      const badge = document.getElementById('ai-sim-badge');
       const box = document.getElementById('ai-simulator-results');
-      if (box) box.innerHTML = `<div class="flex justify-between"><span>Estimated Payoff Time:</span><strong>${months} month(s)</strong></div>`;
+
+      if (badge) {
+        if (latest.totalRun <= 0.01) {
+          badge.textContent = 'Debt-Free ✓';
+          badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#34C759]/15 text-[#34C759]';
+        } else if (sim.unreachable) {
+          badge.textContent = 'Payment Too Low';
+          badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#FF3B30]/15 text-[#FF3B30]';
+        } else {
+          badge.textContent = `${sim.months}-Mo Plan`;
+          badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#34C759]/15 text-[#34C759]';
+        }
+      }
+
+      if (box) {
+        if (latest.totalRun <= 0.01) {
+          box.innerHTML = `<div class="text-black/60 dark:text-white/60">No active balance to simulate. Upload an eSOA or add a month to run payoff projections.</div>`;
+        } else if (sim.unreachable) {
+          box.innerHTML = `<div class="text-[#FF3B30] font-medium">At ${ratePct.toFixed(1)}%/mo, monthly interest is ${formatPHP(round2(latest.totalRun * (ratePct / 100)))}. Raise your monthly target above <strong>${formatPHP(sim.minToCoverInterest || budget + 1000)}</strong> to pay down principal.</div>`;
+        } else {
+          const targetDate = new Date();
+          targetDate.setMonth(targetDate.getMonth() + sim.months);
+          const targetMonthStr = targetDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+          box.innerHTML = `
+            <div class="flex justify-between"><span>Estimated Payoff Time:</span><strong class="text-[#007AFF] tabular-nums">${sim.months} month(s) (${targetMonthStr})</strong></div>
+            <div class="flex justify-between"><span>Projected Future Interest:</span><strong class="text-[#FF9500] tabular-nums">${formatPHP(sim.totalInterest)}</strong></div>
+            <div class="pt-1.5 border-t border-black/[0.06] dark:border-white/[0.08] flex justify-between">
+              <span>Next Cycle (${escapeHtml(p.name)}):</span><strong class="tabular-nums">${formatPHP(split.poknatPay)}</strong>
+            </div>
+            <div class="flex justify-between">
+              <span>Next Cycle (${escapeHtml(s.name)}):</span><strong class="tabular-nums">${formatPHP(split.atePay)}</strong>
+            </div>
+          `;
+        }
+      }
     }
 
     function askAiPreset(q) {
@@ -3758,12 +3893,100 @@
 
     function handleAskAiQuestion(e) {
       if (e) e.preventDefault();
+      const inp = document.getElementById('ai-question-input');
+      const box = document.getElementById('ai-answer-box');
+      if (!box) return;
+
+      const rawQ = (inp ? inp.value : '').trim();
+      const q = rawQ.toLowerCase();
       const series = computeBdoSeries();
-      const latest = series[series.length - 1] || { poknatRun: 0, ateRun: 0, totalRun: 0 };
+      const latest = series[series.length - 1] || { month: 'None', poknatRun: 0, ateRun: 0, totalRun: 0, finChg: 0 };
       const p = getPrimaryAccount();
       const s = getSecondaryAccount();
-      const box = document.getElementById('ai-answer-box');
-      if (box) box.innerHTML = `Total balance is <strong>${formatPHP(latest.totalRun)}</strong> (${escapeHtml(p.name)}: <strong>${formatPHP(latest.poknatRun)}</strong>, ${escapeHtml(s.name)}: <strong>${formatPHP(latest.ateRun)}</strong>).`;
+      const budget = parseFloat(document.getElementById('ai-monthly-budget-slider')?.value) || 35000;
+      const ratePct = parseFloat(document.getElementById('ai-interest-rate')?.value) || 3.0;
+      const mode = document.getElementById('ai-strategy-mode')?.value || 'avalanche';
+      const totalBal = Math.max(0, latest.totalRun);
+      const totalFinYTD = round2(series.reduce((acc, r) => acc + (Number(r.finChg) || 0), 0));
+      const estNextFin = round2(totalBal * (ratePct / 100));
+
+      if (series.length === 0 || totalBal <= 0.01) {
+        box.innerHTML = `<strong>Ledger Status:</strong> Your current combined balance is <strong>${formatPHP(totalBal)}</strong> across ${series.length} recorded month(s). Upload a BDO eSOA or add a statement month first so I can calculate your exact split, finance charge savings, and payoff timeline.`;
+        return;
+      }
+
+      let htmlAnswer = '';
+
+      // 1. Target payoff timeline (e.g., "4 months", "debt-free in 6 months", "how long")
+      const monthsMatch = q.match(/(\d+)\s*(?:month|months|mo|mos)/i);
+      if (monthsMatch || /(debt[-\s]?free|pay\s*off|payoff|how\s+long|months?\s+plan|timeline)/i.test(q)) {
+        const targetMo = monthsMatch ? Math.max(1, Math.min(60, parseInt(monthsMatch[1], 10))) : 4;
+        const reqMonthly = computeMonthlyPaymentForMonths(totalBal, targetMo, ratePct);
+        const pShare = totalBal > 0 ? round2(reqMonthly * (Math.max(0, latest.poknatRun) / totalBal)) : 0;
+        const sShare = round2(reqMonthly - pShare);
+        const simReq = simulateDebtPayoff(totalBal, reqMonthly, ratePct);
+        htmlAnswer = `
+          <div class="space-y-1.5">
+            <div class="font-semibold text-[#007AFF]">${targetMo}-Month Debt-Free Plan (at ${ratePct.toFixed(1)}%/mo):</div>
+            <div>To clear <strong>${formatPHP(totalBal)}</strong> in <strong>${targetMo} months</strong> (with no new revolving charges), pay <strong>${formatPHP(reqMonthly)}/month</strong> combined (~${formatPHP(simReq.totalInterest)} est. remaining interest).</div>
+            <div><strong>Proportional Split:</strong> ${escapeHtml(p.name)} pays <strong>${formatPHP(pShare)}/mo</strong> and ${escapeHtml(s.name)} pays <strong>${formatPHP(sShare)}/mo</strong>.</div>
+          </div>
+        `;
+      }
+      // 2. Finance charge / interest impact
+      else if (/(finance|interest|losing|fee|cost|penalty|3%)/i.test(q)) {
+        const simCur = simulateDebtPayoff(totalBal, budget, ratePct);
+        const simBoost = simulateDebtPayoff(totalBal, budget + 10000, ratePct);
+        const savedInt = (!simCur.unreachable && !simBoost.unreachable) ? round2(Math.max(0, simCur.totalInterest - simBoost.totalInterest)) : 0;
+        const pInt = round2(Math.max(0, latest.poknatRun) * (ratePct / 100));
+        const sInt = round2(Math.max(0, latest.ateRun) * (ratePct / 100));
+        htmlAnswer = `
+          <div class="space-y-1.5">
+            <div class="font-semibold text-[#FF9500]">BDO Finance Charge Impact:</div>
+            <div>You've paid <strong>${formatPHP(totalFinYTD)}</strong> in finance charges across ${series.length} month(s). Next cycle's estimated charge at ${ratePct.toFixed(1)}% is <strong>${formatPHP(estNextFin)}</strong> (${escapeHtml(p.name)}: ${formatPHP(pInt)} • ${escapeHtml(s.name)}: ${formatPHP(sInt)}).</div>
+            <div>Boosting your combined monthly payment by <strong>₱10,000</strong> (to ${formatPHP(budget + 10000)}/mo) saves roughly <strong>${formatPHP(savedInt)}</strong> in future interest${!simBoost.unreachable ? ` and finishes in <strong>${simBoost.months} month(s)</strong>` : ''}.</div>
+          </div>
+        `;
+      }
+      // 3. Payment split next month
+      else if (/(split|next\s*month|next\s*payment|how\s+much|share|poknat|joyce|ate)/i.test(q)) {
+        const propSplit = computeStrategySplit(latest.poknatRun, latest.ateRun, budget, 'proportional');
+        const stratSplit = computeStrategySplit(latest.poknatRun, latest.ateRun, budget, mode);
+        const pPct = Math.round((Math.max(0, latest.poknatRun) / totalBal) * 100);
+        const sPct = Math.round((Math.max(0, latest.ateRun) / totalBal) * 100);
+        htmlAnswer = `
+          <div class="space-y-1.5">
+            <div class="font-semibold text-[#007AFF]">Recommended Next Payment Split (Budget: ${formatPHP(budget)}):</div>
+            <div><strong>Fair Proportional Split (${pPct}% / ${sPct}%):</strong> ${escapeHtml(p.name)} pays <strong>${formatPHP(propSplit.poknatPay)}</strong> and ${escapeHtml(s.name)} pays <strong>${formatPHP(propSplit.atePay)}</strong>.</div>
+            <div><strong>Active Strategy (${escapeHtml(mode)}):</strong> ${escapeHtml(p.name)} pays <strong>${formatPHP(stratSplit.poknatPay)}</strong> and ${escapeHtml(s.name)} pays <strong>${formatPHP(stratSplit.atePay)}</strong>.</div>
+          </div>
+        `;
+      }
+      // 4. Custom payment simulation (e.g. "if I pay 45000")
+      else if (/\d{4,6}/.test(q.replace(/,/g, ''))) {
+        const amtMatch = q.replace(/,/g, '').match(/(\d{4,6})/);
+        const customPay = amtMatch ? parseInt(amtMatch[1], 10) : budget;
+        const simCustom = simulateDebtPayoff(totalBal, customPay, ratePct);
+        htmlAnswer = simCustom.unreachable
+          ? `<strong>${formatPHP(customPay)}/month</strong> is below next month's estimated interest (${formatPHP(estNextFin)}). Try at least <strong>${formatPHP(round2(estNextFin + 2000))}/month</strong> to start reducing your balance.`
+          : `Paying <strong>${formatPHP(customPay)}/month</strong> on <strong>${formatPHP(totalBal)}</strong> will make you debt-free in <strong>${simCustom.months} month(s)</strong> with roughly <strong>${formatPHP(simCustom.totalInterest)}</strong> in total future interest.`;
+      }
+      // 5. History / highest / average / points / general summary
+      else {
+        const highest = series.reduce((best, r) => (r.actualSOA > best.actualSOA ? r : best), series[0]);
+        const avgChg = round2(series.reduce((acc, r) => acc + r.actualChargesTTL, 0) / series.length);
+        const simCur = simulateDebtPayoff(totalBal, budget, ratePct);
+        htmlAnswer = `
+          <div class="space-y-1.5">
+            <div class="font-semibold text-[#007AFF]">Live Ledger Summary (${escapeHtml(latest.month)}):</div>
+            <div>Total running balance is <strong>${formatPHP(totalBal)}</strong> (${escapeHtml(p.name)}: <strong>${formatPHP(latest.poknatRun)}</strong>, ${escapeHtml(s.name)}: <strong>${formatPHP(latest.ateRun)}</strong>). Peak SOA was <strong>${formatPHP(highest.actualSOA)}</strong> (${escapeHtml(highest.month)}), averaging <strong>${formatPHP(avgChg)}/mo</strong> in new charges.</div>
+            <div>At your simulator target of <strong>${formatPHP(budget)}/mo</strong>, you're projected to be debt-free in <strong>${simCur.unreachable ? 'N/A (raise target)' : `${simCur.months} month(s)`}</strong>. Try asking: <em>"How can I pay this off in 6 months?"</em> or <em>"What if we pay 45,000?"</em></div>
+          </div>
+        `;
+      }
+
+      box.innerHTML = htmlAnswer;
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
     function handleSaveProfileSettings(e) {
@@ -5709,7 +5932,10 @@
       toggleMobileLedgerMode,
       initIosPwaManifestAndIcon,
       updateMobileCardIndicator,
-      scrollMobileCardTo
+      scrollMobileCardTo,
+      simulateDebtPayoff,
+      computeMonthlyPaymentForMonths,
+      computeStrategySplit
     });
   })();
   </script>
